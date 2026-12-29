@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sergio E. Uribe — Research Portfolio</title>
 <meta name="description" content="Interactive, self-updating research portfolio of Sergio E. Uribe — dental researcher in cariology, oral radiology, epidemiology and artificial intelligence. Live data from ORCID and OpenAlex.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23046b73'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23f5f3ee' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23f5f3ee'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2396002D'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23FFFFFF'/%3E%3C/svg%3E">
 <link href="https://api.fontshare.com/v2/css?f[]=erode@500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <style>
 :root{
   --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
@@ -29,44 +30,46 @@
   --font-body:'Satoshi','Helvetica Neue',sans-serif;
 }
 :root,[data-theme="light"]{
-  --color-bg:#f6f5f0;
-  --color-surface:#fbfaf7;
-  --color-surface-offset:#efede6;
-  --color-divider:#e2dfd7;
-  --color-border:#d3cfc4;
-  --color-text:#23271f;
-  --color-text-muted:#6f7269;
-  --color-text-faint:#a9aba1;
-  --color-primary:#046b73;
-  --color-primary-hover:#0a5258;
-  --color-primary-soft:#dce8e6;
-  --color-gold:#b07d10;
-  --color-success:#43702a;
-  --color-success-soft:#dde7d4;
-  --shadow-sm:0 1px 2px rgba(40,38,28,.06);
-  --shadow-md:0 4px 14px rgba(40,38,28,.08);
-  --chart-grid:rgba(35,39,31,.08);
-  --chart-bar:#9bbcb8;
+  color-scheme:light;
+  --color-bg:#FFFFFF;
+  --color-surface:#FFFFFF;
+  --color-surface-offset:#FFE0DE;
+  --color-divider:#FEC1B4;
+  --color-border:#CAC9DB;
+  --color-text:#333333;
+  --color-text-muted:#4A4A4A;
+  --color-text-faint:#595959;
+  --color-primary:#96002D;
+  --color-primary-hover:#4B0023;
+  --color-primary-soft:#FFE0DE;
+  --color-gold:#EC3D49;
+  --color-success:#96002D;
+  --color-success-soft:#FEC1B4;
+  --shadow-sm:0 1px 2px rgba(51,51,51,.06);
+  --shadow-md:0 4px 14px rgba(51,51,51,.08);
+  --chart-grid:rgba(51,51,51,.08);
+  --chart-bar:#EC3D49;
 }
 [data-theme="dark"]{
-  --color-bg:#15171a;
-  --color-surface:#1b1e22;
-  --color-surface-offset:#21252a;
-  --color-divider:#262b30;
-  --color-border:#373d44;
-  --color-text:#d3d5d2;
-  --color-text-muted:#8b8f8c;
-  --color-text-faint:#5d615e;
-  --color-primary:#5aa7ad;
-  --color-primary-hover:#7dbfc4;
-  --color-primary-soft:#23393b;
-  --color-gold:#d8a83a;
-  --color-success:#7fae5c;
-  --color-success-soft:#2c3a26;
+  color-scheme:dark;
+  --color-bg:#1A1A1A;
+  --color-surface:#242424;
+  --color-surface-offset:#2E2E2E;
+  --color-divider:#3A3A3A;
+  --color-border:#4A4A4A;
+  --color-text:#F2F2F2;
+  --color-text-muted:#CAC9DB;
+  --color-text-faint:#CAC9DB;
+  --color-primary:#FE6E70;
+  --color-primary-hover:#FF9086;
+  --color-primary-soft:#4B0023;
+  --color-gold:#FF9086;
+  --color-success:#FE6E70;
+  --color-success-soft:#4B0023;
   --shadow-sm:0 1px 2px rgba(0,0,0,.25);
   --shadow-md:0 4px 14px rgba(0,0,0,.35);
-  --chart-grid:rgba(211,213,210,.08);
-  --chart-bar:#3c5a5c;
+  --chart-grid:rgba(242,242,242,.08);
+  --chart-bar:#FF9086;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scroll-behavior:smooth;scroll-padding-top:var(--space-16)}
@@ -155,10 +158,19 @@ h2{font-family:var(--font-display);font-weight:600;font-size:var(--text-xl)}
 .net-tip .mut{color:var(--color-text-muted)}
 #collabMap{height:460px;border-radius:var(--radius-md);overflow:hidden;z-index:0}
 @media(max-width:640px){#collabMap{height:360px}}
-.leaflet-container{background:var(--color-surface-offset);font-family:var(--font-body)}
+.leaflet-container{background:var(--color-bg);font-family:var(--font-body)}
+#collabMap.leaflet-container{background:#FFFFFF}
+[data-theme="dark"] #collabMap.leaflet-container{background:#1A1A1A}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--color-surface);color:var(--color-text);box-shadow:var(--shadow-md)}
 .leaflet-popup-content{font-size:13px;line-height:1.5}
+.leaflet-container a{color:var(--color-primary)}
+.leaflet-container a:hover{color:var(--color-primary-hover)}
 .leaflet-container a.leaflet-popup-close-button{color:var(--color-text-muted)}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--color-surface);color:var(--color-text);border-bottom-color:var(--color-border)}
+.leaflet-bar a.leaflet-disabled{background:var(--color-surface-offset);color:var(--color-text-faint)}
+.leaflet-container .leaflet-control-attribution{background:color-mix(in srgb,var(--color-surface) 92%,transparent);color:var(--color-text-muted)}
+.leaflet-container .leaflet-control-attribution a{color:var(--color-primary)}
+.leaflet-container .leaflet-control-attribution a:hover{color:var(--color-primary-hover)}
 .viz-note{font-size:var(--text-xs);color:var(--color-text-faint);margin-top:var(--space-3)}
 
 /* Publications */
@@ -355,7 +367,7 @@ footer.site p{font-size:var(--text-xs);color:var(--color-text-faint);max-width:8
 /* ---------- Theme ---------- */
 (function(){
   const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
-  let d=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  let d='light';
   r.setAttribute('data-theme',d);
   const icons={
     dark:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',
@@ -653,7 +665,10 @@ async function drawMap(instCount){
       geo[inst.id]={lat:(inst.geo||{}).latitude,lng:(inst.geo||{}).longitude,city:(inst.geo||{}).city,country:(inst.geo||{}).country};
   }
   if(window._map){window._map.remove();window._map=null;window._tiles=null;}
-  window._map=L.map('collabMap',{scrollWheelZoom:false,worldCopyJump:true}).setView([28,12],2);
+  window._map=L.map('collabMap',{scrollWheelZoom:false,worldCopyJump:true,minZoom:1,maxZoom:8}).setView([28,12],2);
+  window._map.attributionControl.setPrefix(false);
+  window._map.attributionControl.addAttribution('Made with <a href="https://www.naturalearthdata.com/">Natural Earth</a>');
+  await setTiles();
   window._markers=[];
   let placed=0;
   for(const id of ids){
@@ -664,15 +679,54 @@ async function drawMap(instCount){
       .addTo(window._map);
     window._markers.push(m);placed++;
   }
-  setTiles();
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
+  window._markers.forEach(m=>m.setStyle({color:col,fillColor:col}));
   $('mapNote').textContent=placed+' collaborating institutions across the map \u00b7 marker size = joint publications \u00b7 geocoding by OpenAlex.';
 }
-function setTiles(){
-  if(!window._map) return;
+async function loadWorldCountries(){
+  if(window._worldCountries) return window._worldCountries;
+  const r=await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
+  if(!r.ok) throw new Error('world atlas '+r.status);
+  const world=await r.json();
+  window._worldCountries=unwrapAntimeridian(topojson.feature(world,world.objects.countries));
+  return window._worldCountries;
+}
+function unwrapRing(ring){
+  const out=[ring[0].slice()];
+  for(let i=1;i<ring.length;i++){
+    let lng=ring[i][0];
+    const prev=out[i-1][0];
+    while(lng-prev>180) lng-=360;
+    while(prev-lng>180) lng+=360;
+    out.push([lng,ring[i][1]]);
+  }
+  return out;
+}
+function unwrapGeometry(geom){
+  if(!geom) return geom;
+  if(geom.type==='Polygon') geom.coordinates=geom.coordinates.map(unwrapRing);
+  else if(geom.type==='MultiPolygon') geom.coordinates=geom.coordinates.map(poly=>poly.map(unwrapRing));
+  return geom;
+}
+function unwrapAntimeridian(fc){
+  fc.features.forEach(f=>unwrapGeometry(f.geometry));
+  return fc;
+}
+function basemapStyle(){
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
-  if(window._tiles) window._map.removeLayer(window._tiles);
-  window._tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(dark?'dark_all':'light_all')+'/{z}/{x}/{y}{r}.png',
-    {attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',maxZoom:18}).addTo(window._map);
+  return dark
+    ? {color:'#4A4A4A',weight:.8,opacity:1,fillColor:'#2E2E2E',fillOpacity:1}
+    : {color:'#CAC9DB',weight:.8,opacity:1,fillColor:'#FFE0DE',fillOpacity:1};
+}
+async function setTiles(){
+  if(!window._map) return;
+  try{
+    const countries=await loadWorldCountries();
+    if(!window._map) return;
+    if(window._tiles) window._map.removeLayer(window._tiles);
+    window._tiles=L.geoJSON(countries,{style:basemapStyle,interactive:false}).addTo(window._map);
+    window._tiles.bringToBack();
+  }catch(e){/* keep markers usable if the basemap fails to load */}
   const col=getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
   (window._markers||[]).forEach(m=>m.setStyle({color:col,fillColor:col}));
 }
