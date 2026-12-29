@@ -449,23 +449,25 @@ function parseBib(txt){
     for(;j<txt.length;j++){if(txt[j]==='{')d++;else if(txt[j]==='}'){d--;if(!d)break;}}
     const body=txt.slice(re.lastIndex,j);
     const f={};
-    const fre=/(\w+)\s*=\s*(\{|")/g;let fm;
+    const fre=/(\w+)\s*=\s*(\{|"|[^,\n}]+)/g;let fm;
     while((fm=fre.exec(body))){
       const k=fm[1].toLowerCase();let val='',p=fre.lastIndex;
-      if(fm[2]==='{'){let dd=1;for(;p<body.length;p++){if(body[p]==='{')dd++;else if(body[p]==='}'){dd--;if(!dd)break;}}val=body.slice(fre.lastIndex,p);}
-      else{p=body.indexOf('"',p);val=body.slice(fre.lastIndex,p);}
-      fre.lastIndex=p+1;
+      if(fm[2]==='{'){let dd=1;for(;p<body.length;p++){if(body[p]==='{')dd++;else if(body[p]==='}'){dd--;if(!dd)break;}}val=body.slice(fre.lastIndex,p);fre.lastIndex=p+1;}
+      else if(fm[2]==='"'){p=body.indexOf('"',p);val=body.slice(fre.lastIndex,p);fre.lastIndex=p+1;}
+      else val=fm[2];
       f[k]=val.replace(/[{}\\]/g,'').replace(/\s+/g,' ').trim();
     }
     if(!f.title) continue;
     const year=parseInt(f.year)||null;
     const doi=(f.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,'').toLowerCase().trim()||null;
+    const edited=!f.author&&!!f.editor;
+    const names=f.author||f.editor||'';
     out.push({doi,title:f.title,year,date:(year||'9999')+'-01-01',
       venue:f.journal||f.booktitle||f.publisher||'',
       type:BIBTYPE[type]||'other',
       url:doi?'https://doi.org/'+doi:(f.url||null),
-      cites:null,oa:false,
-      authors:(f.author||'').split(/\s+and\s+/i).map(n=>{const p=n.split(',');return p.length>1?(p[1].trim()+' '+p[0].trim()):n.trim()}).filter(Boolean)});
+      cites:null,oa:false,edited,
+      authors:names.split(/\s+and\s+/i).map(n=>{const p=n.split(',');return p.length>1?(p[1].trim()+' '+p[0].trim()):n.trim()}).filter(Boolean)});
   }
   return out;
 }
@@ -508,8 +510,9 @@ async function enrichWorks(works){
     if(!m) continue;
     w.cites=m.cited_by_count||0;
     w.oa=!!(m.open_access&&m.open_access.is_oa);
-    w.authors=(m.authorships||[]).map(a=>(a.author||{}).display_name).filter(Boolean);
-    w.venue=((((m.primary_location||{}).source)||{}).display_name)||w.venue;
+    const oaAuthors=(m.authorships||[]).map(a=>(a.author||{}).display_name).filter(Boolean);
+    if(oaAuthors.length&&!w.edited) w.authors=oaAuthors;
+    if(!w.edited||!w.venue) w.venue=((((m.primary_location||{}).source)||{}).display_name)||w.venue;
     w.year=m.publication_year||w.year;
     if(m.publication_date) w.date=m.publication_date;
     w.topic=(m.primary_topic||{}).display_name||null;
@@ -769,7 +772,7 @@ function render(){
     const au=authorsHtml(w.authors);
     return '<li class="pub"><div class="yr">'+(w.year||'—')+'</div><div>'+
     '<h3>'+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">'+esc(w.title)+'</a>':esc(w.title))+'</h3>'+
-    (au?'<p class="authors">'+au+'</p>':'')+
+    (au?'<p class="authors">'+au+(w.edited?' (eds.)':'')+'</p>':'')+
     '<div class="meta">'+(w.venue?'<span class="venue">'+esc(w.venue)+'</span>':'')+
     (w.cites!=null?'<span class="badge cite">'+fmt(w.cites)+' citation'+(w.cites===1?'':'s')+'</span>':'')+
     (w.oa?'<span class="badge oa">Open access</span>':'')+
