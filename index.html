@@ -511,7 +511,8 @@ async function enrichWorks(works){
     w.cites=m.cited_by_count||0;
     w.oa=!!(m.open_access&&m.open_access.is_oa);
     const oaAuthors=(m.authorships||[]).map(a=>(a.author||{}).display_name).filter(Boolean);
-    if(oaAuthors.length&&!w.edited) w.authors=oaAuthors;
+    const keepCrossrefAuthors=!!(w.doi&&/^10\.1007\/978-3-031-97916-3_\d+$/.test(w.doi));
+    if(oaAuthors.length&&!w.edited&&!keepCrossrefAuthors) w.authors=oaAuthors;
     if(!w.edited||!w.venue) w.venue=((((m.primary_location||{}).source)||{}).display_name)||w.venue;
     w.year=m.publication_year||w.year;
     if(m.publication_date) w.date=m.publication_date;
